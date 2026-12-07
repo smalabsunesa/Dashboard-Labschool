@@ -7,7 +7,7 @@ import DetailPage from './pages/DetailPage';
 import AdminApp from './admin/index';
 import './index.css';
 import { queryClient } from './lib/react-query/queryClient';
-
+import { Analytics } from '@vercel/analytics/react';
 const rootElement = document.getElementById('root');
 
 if (!rootElement) {
@@ -25,6 +25,7 @@ ReactDOM.createRoot(rootElement).render(
           <Route path="/admin/*" element={<AdminApp />} />
         </Routes>
       </BrowserRouter>
+      <Analytics />
     </QueryClientProvider>
   </React.StrictMode>,
 );
