@@ -36,7 +36,10 @@ export default function ActivityManager() {
       setLoading(false);
       return;
     }
-    const { data } = await supabase.from('smal_activities').select('*').order('id', { ascending: false });
+    const { data, error } = await supabase.from('smal_activities').select('*').order('id', { ascending: false });
+    if (error) {
+      showToast(`Gagal memuat kegiatan: ${error.message}`, 'error');
+    }
     setItems(data || []);
     setLoading(false);
   }
@@ -58,7 +61,11 @@ export default function ActivityManager() {
       description: item.description || '',
       full_content: item.full_content || '',
       image_url: item.image_url || '',
-      moments: Array.isArray(item.moments) ? item.moments : [],
+      moments: Array.isArray(item.moments)
+        ? item.moments
+        : typeof item.moments === 'string'
+          ? (() => { try { const parsed = JSON.parse(item.moments); return Array.isArray(parsed) ? parsed : []; } catch { return []; } })()
+          : [],
     });
     setEditId(item.id);
     setModal('edit');

@@ -84,7 +84,7 @@ function FAQItem({ item, index, isOpen, onToggle }) {
         id={`faq-panel-${index}`}
         aria-hidden={!isOpen}
         className="px-6 overflow-hidden text-sm text-slate-600 transition-all duration-300 ease-in-out"
-        style={{ maxHeight: isOpen ? `${contentHeight}px` : '0px', paddingBottom: isOpen ? '1rem' : '0rem' }}
+        style={{ maxHeight: isOpen ? `${contentHeight}px` : '0px' }}
       >
         <div
           ref={contentRef}

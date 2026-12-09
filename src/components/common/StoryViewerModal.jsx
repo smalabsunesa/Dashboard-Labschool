@@ -26,11 +26,15 @@ export default function StoryViewerModal({ isOpen, stories = [], initialIndex = 
   useEffect(() => {
     if (!isOpen || stories.length === 0 || isPaused) {
       if (animationFrameRef.current) cancelAnimationFrame(animationFrameRef.current);
+      if (startTimeRef.current !== null) {
+        pausedTimeRef.current = Math.min(performance.now() - startTimeRef.current, STORY_DURATION);
+        startTimeRef.current = null;
+      }
       return;
     }
 
     const animate = (timestamp) => {
-      if (!startTimeRef.current) startTimeRef.current = timestamp - pausedTimeRef.current;
+      if (startTimeRef.current === null) startTimeRef.current = timestamp - pausedTimeRef.current;
       const elapsed = timestamp - startTimeRef.current;
       const newProgress = Math.min((elapsed / STORY_DURATION) * 100, 100);
 
@@ -60,7 +64,7 @@ export default function StoryViewerModal({ isOpen, stories = [], initialIndex = 
 
   // Keyboard navigation & body scroll lock
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || stories.length === 0) return;
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
@@ -75,7 +79,7 @@ export default function StoryViewerModal({ isOpen, stories = [], initialIndex = 
       document.body.style.overflow = 'unset';
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, currentIndex, stories.length]);
+  }, [isOpen, currentIndex, stories.length, onClose]);
 
   const resetTimer = () => {
     setProgress(0);
@@ -135,8 +139,10 @@ export default function StoryViewerModal({ isOpen, stories = [], initialIndex = 
         className="relative w-full h-full md:h-[90vh] md:max-w-[420px] md:rounded-3xl overflow-hidden bg-slate-950 flex flex-col justify-between shadow-2xl border border-white/10"
         onMouseDown={() => setIsPaused(true)}
         onMouseUp={() => setIsPaused(false)}
+        onMouseLeave={() => setIsPaused(false)}
         onTouchStart={() => setIsPaused(true)}
         onTouchEnd={() => setIsPaused(false)}
+        onTouchCancel={() => setIsPaused(false)}
       >
         {/* Story Background Image */}
         <div className="absolute inset-0 z-0">
@@ -189,7 +195,13 @@ export default function StoryViewerModal({ isOpen, stories = [], initialIndex = 
             </div>
 
             {/* Header Action Controls */}
-            <div className="flex items-center gap-2">
+            <div
+              className="flex items-center gap-2"
+              onMouseDown={(e) => e.stopPropagation()}
+              onMouseUp={(e) => e.stopPropagation()}
+              onTouchStart={(e) => e.stopPropagation()}
+              onTouchEnd={(e) => e.stopPropagation()}
+            >
               <button
                 onClick={togglePause}
                 aria-label={isPaused ? 'Play' : 'Pause'}

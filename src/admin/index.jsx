@@ -28,7 +28,8 @@ const PAGE_TITLES = {
 function AdminLayout({ onLogout }) {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
-  const title = PAGE_TITLES[location.pathname] || 'Admin Panel';
+  const normalizedPath = location.pathname.replace(/\/+$/, '') || '/admin';
+  const title = PAGE_TITLES[normalizedPath] || 'Admin Panel';
 
   return (
     <div className="flex min-h-screen bg-slate-50 font-inter">

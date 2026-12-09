@@ -1,5 +1,5 @@
 export function escapeHtml(text = '') {
-  return text
+  return String(text ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -7,14 +7,33 @@ export function escapeHtml(text = '') {
     .replace(/'/g, '&#39;');
 }
 
+function sanitizeUrl(url = '') {
+  const trimmed = String(url ?? '').trim();
+  if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(trimmed)) {
+    return trimmed;
+  }
+  return '#';
+}
+
 export function markdownToHtml(markdown = '') {
   const escaped = escapeHtml(markdown);
+  const links = [];
 
-  const formatted = escaped
+  const withPlaceholders = escaped.replace(/\[(.+?)\]\((.+?)\)/g, (_, label, href) => {
+    const safeHref = sanitizeUrl(href);
+    const token = `@@MDLINK_${links.length}@@`;
+    links.push(`<a href="${safeHref}" class="text-slate-900 underline decoration-dotted underline-offset-4" target="_blank" rel="noopener noreferrer">${label}</a>`);
+    return token;
+  });
+
+  let formatted = withPlaceholders
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*(.+?)\*/g, '<em>$1</em>')
-    .replace(/`(.+?)`/g, '<code class="rounded bg-slate-100 px-1 py-0.5 text-xs text-slate-700">$1</code>')
-    .replace(/\[(.+?)\]\((.+?)\)/g, '<a href="$2" class="text-slate-900 underline decoration-dotted underline-offset-4" target="_blank" rel="noopener noreferrer">$1</a>');
+    .replace(/`(.+?)`/g, '<code class="rounded bg-slate-100 px-1 py-0.5 text-xs text-slate-700">$1</code>');
+
+  links.forEach((html, idx) => {
+    formatted = formatted.replace(`@@MDLINK_${idx}@@`, html);
+  });
 
   const lines = formatted.split('\n');
   const htmlParts = [];

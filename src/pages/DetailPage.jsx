@@ -29,25 +29,59 @@ export default function DetailPage() {
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState(null); // Lightbox preview
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = React.useRef(null);
 
   useEffect(() => {
+    let active = true;
     window.scrollTo(0, 0);
     setLoading(true);
-    fetchDetailItem(type, id).then((res) => {
-      setItem(res);
-      setLoading(false);
-    });
+    fetchDetailItem(type, id)
+      .then((res) => {
+        if (!active) return;
+        setItem(res || null);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setItem(null);
+        setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [type, id]);
 
-  const handleShare = () => {
-    navigator.clipboard?.writeText(window.location.href);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2500);
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!selectedImage) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setSelectedImage(null);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [selectedImage]);
+
+  const handleShare = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(window.location.href);
+      }
+      setCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCopied(false), 2500);
+    } catch {
+      // Clipboard permission denied or unavailable
+    }
   };
 
   const getBackLink = () => {
     if (type === 'program') return '/#about';
-    if (type === 'teacher' || type === 'activity' || type === 'ekskul') return '/#academic';
+    if (type === 'teacher' || type === 'faculty' || type === 'activity' || type === 'ekskul' || type === 'extracurricular') return '/#academic';
     return '/';
   };
 
@@ -55,7 +89,7 @@ export default function DetailPage() {
     if (type === 'program') return 'Program Unggulan';
     if (type === 'teacher' || type === 'faculty') return 'Direktori Guru';
     if (type === 'activity') return 'Laporan Kegiatan Siswa';
-    if (type === 'ekskul') return 'Ekstrakurikuler';
+    if (type === 'ekskul' || type === 'extracurricular') return 'Ekstrakurikuler';
     return 'Informasi';
   };
 
@@ -168,7 +202,19 @@ export default function DetailPage() {
                 </h3>
 
                 <div className="prose prose-slate max-w-none text-xs sm:text-sm text-slate-600 leading-relaxed space-y-4 whitespace-pre-line">
-                  {item.full_content || item.description || 'Belum ada penjelasan mendalam untuk saat ini.'}
+                  {item.full_content || item.description || item.bio || 'Belum ada penjelasan mendalam untuk saat ini.'}
+                  {item.education_history && (
+                    <div className="pt-2">
+                      <p className="font-bold text-slate-800">Riwayat Pendidikan</p>
+                      <p>{Array.isArray(item.education_history) ? item.education_history.join('\n') : item.education_history}</p>
+                    </div>
+                  )}
+                  {item.teaching_principles && (
+                    <div className="pt-2">
+                      <p className="font-bold text-slate-800">Prinsip Mengajar</p>
+                      <p>{Array.isArray(item.teaching_principles) ? item.teaching_principles.join('\n') : item.teaching_principles}</p>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -366,7 +412,10 @@ export default function DetailPage() {
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/90 backdrop-blur-md animate-fadeIn"
           onClick={() => setSelectedImage(null)}
         >
-          <div className="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center">
+          <div
+            className="relative max-w-4xl w-full max-h-[90vh] flex flex-col items-center"
+            onClick={(e) => e.stopPropagation()}
+          >
             <button
               onClick={() => setSelectedImage(null)}
               className="absolute -top-12 right-0 p-2 text-white hover:text-orange-400 transition-colors"

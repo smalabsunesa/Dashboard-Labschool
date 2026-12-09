@@ -33,6 +33,7 @@ const FALLBACK_SETTINGS = {
   contact_email: 'smalabschoolunesa@gmail.com',
   contact_website_url: 'https://smalabschoolunesa1.sch.id',
   contact_tiktok_url: 'https://tiktok.com/@smalabschoolunesa',
+  contact_youtube_url: 'https://youtube.com/@smalabschoolunesa',
 };
 
 export default function SettingsManager() {
@@ -56,8 +57,10 @@ export default function SettingsManager() {
       return;
     }
 
-    const { data } = await supabase.from('smal_settings').select('key, value');
-    if (data && data.length > 0) {
+    const { data, error } = await supabase.from('smal_settings').select('key, value');
+    if (error) {
+      showToast(`Gagal memuat pengaturan: ${error.message}`, 'error');
+    } else if (data && data.length > 0) {
       const merged = { ...FALLBACK_SETTINGS };
       data.forEach(item => {
         if (item.key) {
@@ -294,6 +297,11 @@ export default function SettingsManager() {
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">URL TikTok (Opsional)</label>
                     <input value={settings.contact_tiktok_url || ''} onChange={handleChange('contact_tiktok_url')} placeholder="https://tiktok.com/@..." className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">URL YouTube (Opsional)</label>
+                    <input value={settings.contact_youtube_url || ''} onChange={handleChange('contact_youtube_url')} placeholder="https://youtube.com/@..." className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                   </div>
                 </div>
               </div>

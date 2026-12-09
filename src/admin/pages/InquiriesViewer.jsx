@@ -11,12 +11,17 @@ export default function InquiriesViewer() {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState(null);
+  const [errorMsg, setErrorMsg] = useState(null);
   const useDemoMode = !isSupabaseConfigured || !supabase;
 
   useEffect(() => {
     if (useDemoMode) { setItems(FALLBACK); setLoading(false); return; }
     supabase.from('smal_inquiries').select('*').order('created_at', { ascending: false })
-      .then(({ data }) => { setItems(data || []); setLoading(false); });
+      .then(({ data, error }) => {
+        if (error) setErrorMsg(error.message);
+        setItems(data || []);
+        setLoading(false);
+      });
   }, []);
 
   const formatDate = (iso) => {
@@ -29,6 +34,11 @@ export default function InquiriesViewer() {
       {useDemoMode && (
         <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold">
           <AlertCircle size={15} /> Mode Demo — Menampilkan data contoh.
+        </div>
+      )}
+      {errorMsg && (
+        <div className="flex items-center gap-2 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+          <AlertCircle size={15} /> Gagal memuat pesan masuk: {errorMsg}
         </div>
       )}
 

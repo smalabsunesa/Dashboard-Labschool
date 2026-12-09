@@ -37,7 +37,10 @@ export default function ExtracurricularManager() {
       setLoading(false);
       return;
     }
-    const { data } = await supabase.from('smal_extracurriculars').select('*').order('id', { ascending: true });
+    const { data, error } = await supabase.from('smal_extracurriculars').select('*').order('id', { ascending: true });
+    if (error) {
+      showToast(`Gagal memuat ekstrakurikuler: ${error.message}`, 'error');
+    }
     setItems(data || []);
     setLoading(false);
   }
@@ -59,8 +62,16 @@ export default function ExtracurricularManager() {
       full_content: item.full_content || '',
       schedule: item.schedule || '',
       image_url: item.image_url || '',
-      achievements: Array.isArray(item.achievements) ? item.achievements : [],
-      moments: Array.isArray(item.moments) ? item.moments : [],
+      achievements: Array.isArray(item.achievements)
+        ? item.achievements
+        : typeof item.achievements === 'string'
+          ? (() => { try { const parsed = JSON.parse(item.achievements); return Array.isArray(parsed) ? parsed : []; } catch { return []; } })()
+          : [],
+      moments: Array.isArray(item.moments)
+        ? item.moments
+        : typeof item.moments === 'string'
+          ? (() => { try { const parsed = JSON.parse(item.moments); return Array.isArray(parsed) ? parsed : []; } catch { return []; } })()
+          : [],
     });
     setEditId(item.id);
     setModal('edit');

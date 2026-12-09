@@ -1,12 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import { Newspaper, HelpCircle, MessageSquare, TrendingUp, Users, Calendar } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Newspaper, HelpCircle, MessageSquare } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 
-function StatCard({ icon: Icon, label, value, color, sub }) {
+const COLOR_STYLES = {
+  blue: { border: 'border-blue-200', bg: 'bg-blue-50', text: 'text-blue-600' },
+  amber: { border: 'border-amber-200', bg: 'bg-amber-50', text: 'text-amber-600' },
+  emerald: { border: 'border-emerald-200', bg: 'bg-emerald-50', text: 'text-emerald-600' },
+};
+
+function StatCard({ icon: Icon, label, value, colorKey = 'blue', sub }) {
+  const styles = COLOR_STYLES[colorKey] || COLOR_STYLES.blue;
   return (
-    <div className={`rounded-2xl border p-5 shadow-sm flex items-center gap-4 bg-white ${color}`}>
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-sm ${color.replace('border-', 'bg-').split(' ')[0]}/10`}>
-        <Icon size={22} className={color.split(' border-')[0].replace('border-', 'text-')} />
+    <div className={`rounded-2xl border p-5 shadow-sm flex items-center gap-4 bg-white ${styles.border}`}>
+      <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-sm ${styles.bg}`}>
+        <Icon size={22} className={styles.text} />
       </div>
       <div>
         <p className="text-2xl font-extrabold text-slate-900">{value}</p>
@@ -67,21 +75,21 @@ export default function AdminDashboard() {
             icon={Newspaper}
             label="Total Berita"
             value={loading ? '...' : stats.news}
-            color="border-blue-200"
+            colorKey="blue"
             sub="Artikel & update sekolah"
           />
           <StatCard
             icon={HelpCircle}
             label="Total FAQ"
             value={loading ? '...' : stats.faqs}
-            color="border-amber-200"
+            colorKey="amber"
             sub="Pertanyaan tersimpan"
           />
           <StatCard
             icon={MessageSquare}
             label="Pesan Masuk"
             value={loading ? '...' : stats.inquiries}
-            color="border-emerald-200"
+            colorKey="emerald"
             sub="Pertanyaan calon siswa"
           />
         </div>
@@ -91,7 +99,7 @@ export default function AdminDashboard() {
       <div>
         <h3 className="text-sm font-bold text-slate-500 uppercase tracking-wider mb-3">Aksi Cepat</h3>
         <div className="grid sm:grid-cols-2 gap-4">
-          <a href="/admin/news" className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-blue-400 hover:shadow-md transition-all">
+          <Link to="/admin/news" className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-blue-400 hover:shadow-md transition-all">
             <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center group-hover:bg-blue-600 transition-colors">
               <Newspaper size={18} className="text-blue-600 group-hover:text-white transition-colors" />
             </div>
@@ -99,8 +107,8 @@ export default function AdminDashboard() {
               <p className="font-bold text-slate-900 text-sm">Tambah Berita Baru</p>
               <p className="text-xs text-slate-400">Tulis & publish artikel berita</p>
             </div>
-          </a>
-          <a href="/admin/faqs" className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-amber-400 hover:shadow-md transition-all">
+          </Link>
+          <Link to="/admin/faqs" className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm hover:border-amber-400 hover:shadow-md transition-all">
             <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center group-hover:bg-amber-500 transition-colors">
               <HelpCircle size={18} className="text-amber-500 group-hover:text-white transition-colors" />
             </div>
@@ -108,7 +116,7 @@ export default function AdminDashboard() {
               <p className="font-bold text-slate-900 text-sm">Tambah FAQ Baru</p>
               <p className="text-xs text-slate-400">Kelola pertanyaan umum</p>
             </div>
-          </a>
+          </Link>
         </div>
       </div>
 

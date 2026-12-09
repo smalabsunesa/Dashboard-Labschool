@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import DetailPage from './pages/DetailPage';
@@ -23,6 +23,7 @@ ReactDOM.createRoot(rootElement).render(
           <Route path="/detail/:type/:id" element={<DetailPage />} />
           {/* Admin CMS — no links from public site, only accessible via /admin URL */}
           <Route path="/admin/*" element={<AdminApp />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>
       <Analytics />

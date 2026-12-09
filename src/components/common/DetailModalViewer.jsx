@@ -2,12 +2,13 @@ import React, { useEffect } from 'react';
 import { X, ArrowRight, Calendar, GraduationCap, Award, Sparkles, BookOpen, Globe, HeartHandshake, Trophy } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import ImageWithSkeleton from './ImageWithSkeleton';
+import { buildMediaUrl } from '../../lib/api';
 
 export default function DetailModalViewer({ isOpen, onClose, data, type = 'program' }) {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !data) return;
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') onClose();
     };
@@ -249,7 +250,7 @@ export default function DetailModalViewer({ isOpen, onClose, data, type = 'progr
                       >
                         <div className="h-24 w-full relative bg-slate-200 overflow-hidden">
                           {achieve.image_url ? (
-                            <img src={achieve.image_url} alt={achieve.title} className="w-full h-full object-cover" />
+                            <img src={buildMediaUrl(achieve.image_url)} alt={achieve.title} className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center bg-amber-100 text-amber-700">
                               <Award size={24} />
@@ -289,7 +290,7 @@ export default function DetailModalViewer({ isOpen, onClose, data, type = 'progr
                   <div className="grid grid-cols-3 gap-2">
                     {data.moments.slice(0, 3).map((moment, idx) => (
                       <div key={idx} className="relative aspect-video rounded-xl overflow-hidden bg-slate-100 border border-slate-200">
-                        <img src={moment.url} alt={moment.caption || ''} className="w-full h-full object-cover" />
+                        <img src={buildMediaUrl(moment.url)} alt={moment.caption || ''} className="w-full h-full object-cover" />
                       </div>
                     ))}
                   </div>

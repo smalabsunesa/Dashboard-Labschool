@@ -37,7 +37,10 @@ export default function NewsManager() {
   async function load() {
     setLoading(true);
     if (useDemoMode) { setItems(FALLBACK); setLoading(false); return; }
-    const { data } = await supabase.from('smal_updates').select('*').order('id', { ascending: false });
+    const { data, error } = await supabase.from('smal_updates').select('*').order('id', { ascending: false });
+    if (error) {
+      showToast(`Gagal memuat berita: ${error.message}`, 'error');
+    }
     setItems(data || []);
     setLoading(false);
   }
@@ -61,16 +64,32 @@ export default function NewsManager() {
       return;
     }
     const payload = { title: form.title, caption: form.caption, hashtags: form.hashtags, tag: form.tag, published_at: form.published_at, image_url: form.image_url, is_spotlight: form.is_spotlight };
-    if (modal === 'add') await supabase.from('smal_updates').insert([payload]);
-    else await supabase.from('smal_updates').update(payload).eq('id', editId);
-    await load();
-    closeModal(); setSaving(false); showToast(modal === 'add' ? 'Berita berhasil ditambahkan!' : 'Berita berhasil diperbarui!');
+    try {
+      if (modal === 'add') {
+        const { error } = await supabase.from('smal_updates').insert([payload]);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from('smal_updates').update(payload).eq('id', editId);
+        if (error) throw error;
+      }
+      await load();
+      closeModal();
+      showToast(modal === 'add' ? 'Berita berhasil ditambahkan!' : 'Berita berhasil diperbarui!');
+    } catch (err) {
+      showToast(`Gagal menyimpan berita: ${err.message}`, 'error');
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleDelete(id) {
     if (!window.confirm('Hapus berita ini?')) return;
     if (useDemoMode) { setItems((p) => p.filter((i) => i.id !== id)); showToast('Dihapus (mode demo)'); return; }
-    await supabase.from('smal_updates').delete().eq('id', id);
+    const { error } = await supabase.from('smal_updates').delete().eq('id', id);
+    if (error) {
+      showToast(`Gagal menghapus berita: ${error.message}`, 'error');
+      return;
+    }
     await load(); showToast('Berita dihapus.');
   }
 

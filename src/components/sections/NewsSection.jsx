@@ -57,7 +57,8 @@ function SpotlightVertical({ items, onOpenStory }) {
   }, [items.length, isPaused, currentIndex]);
 
   if (!items || items.length === 0) return null;
-  const item = items[currentIndex];
+  const safeIndex = currentIndex % items.length;
+  const item = items[safeIndex];
 
   return (
     <div className="mb-10 flex flex-col lg:flex-row items-center justify-center gap-8">
@@ -273,7 +274,8 @@ function SpotlightHeroStrip({ items, onOpenStory }) {
   }, [items.length, isPaused, activeIdx]);
 
   if (!items || items.length === 0) return null;
-  const item = items[activeIdx];
+  const safeIdx = activeIdx % items.length;
+  const item = items[safeIdx];
 
   return (
     <div className="mb-10 grid lg:grid-cols-[1fr_280px] gap-6 items-stretch">
@@ -403,7 +405,8 @@ function SpotlightSlider({ items, onOpenStory }) {
   }, [items.length, isPaused, currentIndex]);
 
   if (!items || items.length === 0) return null;
-  const currentItem = items[currentIndex];
+  const safeIndex = currentIndex % items.length;
+  const currentItem = items[safeIndex];
 
   return (
     <div

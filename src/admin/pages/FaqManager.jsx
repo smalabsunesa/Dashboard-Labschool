@@ -24,7 +24,10 @@ export default function FaqManager() {
   async function load() {
     setLoading(true);
     if (useDemoMode) { setItems(FALLBACK); setLoading(false); return; }
-    const { data } = await supabase.from('smal_faqs').select('*').order('id', { ascending: true });
+    const { data, error } = await supabase.from('smal_faqs').select('*').order('id', { ascending: true });
+    if (error) {
+      showToast(`Gagal memuat FAQ: ${error.message}`, 'error');
+    }
     setItems(data || []);
     setLoading(false);
   }
@@ -45,15 +48,32 @@ export default function FaqManager() {
       closeModal(); setSaving(false); showToast(modal === 'add' ? 'FAQ ditambahkan (mode demo)' : 'FAQ diperbarui (mode demo)'); return;
     }
     const payload = { question: form.question, answer: form.answer };
-    if (modal === 'add') await supabase.from('smal_faqs').insert([payload]);
-    else await supabase.from('smal_faqs').update(payload).eq('id', editId);
-    await load(); closeModal(); setSaving(false); showToast(modal === 'add' ? 'FAQ ditambahkan!' : 'FAQ diperbarui!');
+    try {
+      if (modal === 'add') {
+        const { error } = await supabase.from('smal_faqs').insert([payload]);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from('smal_faqs').update(payload).eq('id', editId);
+        if (error) throw error;
+      }
+      await load();
+      closeModal();
+      showToast(modal === 'add' ? 'FAQ ditambahkan!' : 'FAQ diperbarui!');
+    } catch (err) {
+      showToast(`Gagal menyimpan FAQ: ${err.message}`, 'error');
+    } finally {
+      setSaving(false);
+    }
   }
 
   async function handleDelete(id) {
     if (!window.confirm('Hapus FAQ ini?')) return;
     if (useDemoMode) { setItems((p) => p.filter((i) => i.id !== id)); showToast('Dihapus (mode demo)'); return; }
-    await supabase.from('smal_faqs').delete().eq('id', id);
+    const { error } = await supabase.from('smal_faqs').delete().eq('id', id);
+    if (error) {
+      showToast(`Gagal menghapus FAQ: ${error.message}`, 'error');
+      return;
+    }
     await load(); showToast('FAQ dihapus.');
   }
 

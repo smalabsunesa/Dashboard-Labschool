@@ -93,7 +93,7 @@ export default function Navbar() {
 
       <div
         className={`lg:hidden border-t border-slate-100 bg-white overflow-hidden transition-all duration-300 ease-in-out ${
-          open ? 'opacity-100 translate-y-0 pointer-events-auto' : 'opacity-0 -translate-y-2 pointer-events-none'
+          open ? 'opacity-100 translate-y-0 pointer-events-auto visible' : 'opacity-0 -translate-y-2 pointer-events-none invisible'
         }`}
         style={{ maxHeight: open ? menuHeight : 0 }}
         aria-hidden={!open}

@@ -38,11 +38,12 @@ export default function ProgramManager() {
       setLoading(false);
       return;
     }
-    const { data, error } = await supabase.from('smal_programs').select('*').order('id', { ascending: true });
-    if (error || !data || data.length === 0) {
-      setItems(FALLBACK_PROGRAMS);
+    const { data, error } = await supabase.from('smal_programs').select('*').order('order_index', { ascending: true });
+    if (error) {
+      showToast(`Gagal memuat program: ${error.message}`, 'error');
+      setItems([]);
     } else {
-      setItems(data);
+      setItems(data || []);
     }
     setLoading(false);
   }
@@ -68,7 +69,11 @@ export default function ProgramManager() {
       latest_activity_title: item.latest_activity?.title || '',
       latest_activity_date: item.latest_activity?.date || '',
       latest_activity_desc: item.latest_activity?.description || '',
-      moments: Array.isArray(item.moments) ? item.moments : [],
+      moments: Array.isArray(item.moments)
+        ? item.moments
+        : typeof item.moments === 'string'
+          ? (() => { try { const parsed = JSON.parse(item.moments); return Array.isArray(parsed) ? parsed : []; } catch { return []; } })()
+          : [],
     });
     setEditId(item.id);
     setModal('edit');

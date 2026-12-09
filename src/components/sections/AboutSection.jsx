@@ -21,17 +21,35 @@ export default function AboutSection() {
 
   const [selectedProgram, setSelectedProgram] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const pendingSlugRef = React.useRef(null);
 
   // Listen for custom event from Hero section
   useEffect(() => {
-    const handleOpenModal = (event) => {
-      const slug = event.detail?.slug;
-      if (!slug || !programs.length) return;
+    const openBySlug = (slug) => {
+      if (!slug) return false;
       const found = programs.find((p) => p.slug === slug || String(p.id) === String(slug));
       if (found) {
         setSelectedProgram(found);
         setIsModalOpen(true);
+        return true;
       }
+      return false;
+    };
+
+    if (pendingSlugRef.current && programs.length > 0) {
+      if (openBySlug(pendingSlugRef.current)) {
+        pendingSlugRef.current = null;
+      }
+    }
+
+    const handleOpenModal = (event) => {
+      const slug = event.detail?.slug;
+      if (!slug) return;
+      if (!programs.length) {
+        pendingSlugRef.current = slug;
+        return;
+      }
+      openBySlug(slug);
     };
 
     window.addEventListener('open-program-modal', handleOpenModal);

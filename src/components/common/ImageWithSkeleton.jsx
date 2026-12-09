@@ -13,9 +13,11 @@ export default function ImageWithSkeleton({
 }) {
   const finalSrc = buildMediaUrl(src);
   const [loaded, setLoaded] = React.useState(!finalSrc);
+  const [hasError, setHasError] = React.useState(false);
 
   React.useEffect(() => {
     setLoaded(!finalSrc);
+    setHasError(false);
   }, [finalSrc]);
 
   const handleLoad = (event) => {
@@ -27,6 +29,7 @@ export default function ImageWithSkeleton({
 
   const handleError = (event) => {
     setLoaded(true);
+    setHasError(true);
     if (onError) {
       onError(event);
     }
@@ -35,7 +38,7 @@ export default function ImageWithSkeleton({
   return (
     <div className={`relative overflow-hidden ${className}`}>
       {!loaded && <div className="absolute inset-0 h-full w-full animate-pulse bg-slate-200" />}
-      {finalSrc ? (
+      {finalSrc && !hasError ? (
         <img
           src={finalSrc}
           alt={alt}

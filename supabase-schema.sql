@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS public.smal_updates (
   title TEXT NOT NULL,
   caption TEXT,
   hashtags TEXT,
+  tag TEXT,
   published_at TEXT,
   image_url TEXT,
   image_alt TEXT,
@@ -48,6 +49,7 @@ CREATE TABLE IF NOT EXISTS public.smal_programs (
   full_content TEXT,
   image_url TEXT,
   moments JSONB DEFAULT '[]'::jsonb, -- Array of { url, caption }
+  latest_activity JSONB, -- { title, date, description }
   circle_bg TEXT DEFAULT 'bg-[#002B66]',
   order_index INT DEFAULT 0,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
@@ -61,6 +63,7 @@ CREATE TABLE IF NOT EXISTS public.smal_faculty (
   subject TEXT,
   image_url TEXT,
   education_history TEXT, -- e.g. S1 Pendidikan Biologi UNESA, S2 Magister Sains ITB
+  teaching_principles TEXT,
   bio TEXT,
   moments JSONB DEFAULT '[]'::jsonb,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
@@ -88,6 +91,7 @@ CREATE TABLE IF NOT EXISTS public.smal_extracurriculars (
   full_content TEXT,
   schedule TEXT DEFAULT 'Setiap Sabtu / Sepulang Sekolah',
   image_url TEXT,
+  achievements JSONB DEFAULT '[]'::jsonb, -- Array of { title, year, event, image_url }
   moments JSONB DEFAULT '[]'::jsonb,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT timezone('utc'::text, now()) NOT NULL
 );
@@ -104,7 +108,12 @@ CREATE TABLE IF NOT EXISTS public.smal_settings (
 -- MIGRATION HELPERS (FOR EXISTING DATABASES)
 -- ========================================================
 
+ALTER TABLE public.smal_updates ADD COLUMN IF NOT EXISTS tag TEXT;
+
+ALTER TABLE public.smal_programs ADD COLUMN IF NOT EXISTS latest_activity JSONB;
+
 ALTER TABLE public.smal_faculty ADD COLUMN IF NOT EXISTS education_history TEXT;
+ALTER TABLE public.smal_faculty ADD COLUMN IF NOT EXISTS teaching_principles TEXT;
 ALTER TABLE public.smal_faculty ADD COLUMN IF NOT EXISTS bio TEXT;
 ALTER TABLE public.smal_faculty ADD COLUMN IF NOT EXISTS moments JSONB DEFAULT '[]'::jsonb;
 
@@ -113,6 +122,7 @@ ALTER TABLE public.smal_activities ADD COLUMN IF NOT EXISTS moments JSONB DEFAUL
 
 ALTER TABLE public.smal_extracurriculars ADD COLUMN IF NOT EXISTS full_content TEXT;
 ALTER TABLE public.smal_extracurriculars ADD COLUMN IF NOT EXISTS schedule TEXT DEFAULT 'Setiap Sabtu / Sepulang Sekolah';
+ALTER TABLE public.smal_extracurriculars ADD COLUMN IF NOT EXISTS achievements JSONB DEFAULT '[]'::jsonb;
 ALTER TABLE public.smal_extracurriculars ADD COLUMN IF NOT EXISTS moments JSONB DEFAULT '[]'::jsonb;
 
 -- ========================================================
@@ -138,8 +148,11 @@ CREATE POLICY "Allow public read access for extracurriculars" ON public.smal_ext
 CREATE POLICY "Allow public read access for settings" ON public.smal_settings FOR SELECT USING (true);
 CREATE POLICY "Allow public insert access for inquiries" ON public.smal_inquiries FOR INSERT WITH CHECK (true);
 
--- Allow Public Full Write (for demo/admin client)
+-- Allow Public Full Write (for demo/admin client; in production, restrict write/read policies to authenticated Supabase Auth users)
+CREATE POLICY "Allow public write access for faqs" ON public.smal_faqs FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public write access for programs" ON public.smal_programs FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public write access for faculty" ON public.smal_faculty FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public write access for activities" ON public.smal_activities FOR ALL USING (true) WITH CHECK (true);
 CREATE POLICY "Allow public write access for extracurriculars" ON public.smal_extracurriculars FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public write access for settings" ON public.smal_settings FOR ALL USING (true) WITH CHECK (true);
+CREATE POLICY "Allow public read access for inquiries" ON public.smal_inquiries FOR SELECT USING (true);

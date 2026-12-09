@@ -88,7 +88,21 @@ export function buildMediaUrl(path = '') {
   if (path.startsWith('http://') || path.startsWith('https://')) {
     return path;
   }
-  return API_BASE ? `${API_BASE}${path}` : path;
+  if (!API_BASE) return path;
+  const base = API_BASE.replace(/\/+$/, '');
+  const rel = path.startsWith('/') ? path : `/${path}`;
+  return `${base}${rel}`;
+}
+
+function safeJsonArray(value) {
+  if (Array.isArray(value)) return value;
+  if (typeof value !== 'string' || !value.trim()) return [];
+  try {
+    const parsed = JSON.parse(value);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
 }
 
 export function formatPublishedDate(isoString) {
@@ -162,8 +176,10 @@ export async function fetchNews(signal) {
           title: entry.title?.trim() || 'Latest update',
           caption: entry.caption?.trim() || '',
           hashtags: entry.hashtags?.trim() || '',
+          tag: entry.tag?.trim() || 'UPDATE',
+          isSpotlight: Boolean(entry.is_spotlight),
           publishedAt: entry.published_at || formatPublishedDate(entry.created_at),
-          imageUrl: entry.image_url || 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=800&auto=format&fit=crop',
+          imageUrl: buildMediaUrl(entry.image_url) || 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?q=80&w=800&auto=format&fit=crop',
           imageAlt: entry.image_alt || entry.title || 'School news update',
         }));
       }
@@ -380,7 +396,7 @@ export async function fetchPrograms() {
       if (!error && data && data.length > 0) {
         return data.map((item) => ({
           ...item,
-          moments: Array.isArray(item.moments) ? item.moments : typeof item.moments === 'string' ? JSON.parse(item.moments || '[]') : [],
+          moments: safeJsonArray(item.moments),
         }));
       }
     } catch (e) {
@@ -397,7 +413,7 @@ export async function fetchFaculty() {
       if (!error && data && data.length > 0) {
         return data.map(item => ({
           ...item,
-          moments: Array.isArray(item.moments) ? item.moments : typeof item.moments === 'string' ? JSON.parse(item.moments || '[]') : [],
+          moments: safeJsonArray(item.moments),
         }));
       }
     } catch (e) {
@@ -448,7 +464,7 @@ export async function fetchActivities() {
       if (!error && data && data.length > 0) {
         return data.map(item => ({
           ...item,
-          moments: Array.isArray(item.moments) ? item.moments : typeof item.moments === 'string' ? JSON.parse(item.moments || '[]') : [],
+          moments: safeJsonArray(item.moments),
         }));
       }
     } catch (e) {
@@ -493,8 +509,8 @@ export async function fetchExtracurriculars() {
       if (!error && data && data.length > 0) {
         return data.map(item => ({
           ...item,
-          moments: Array.isArray(item.moments) ? item.moments : typeof item.moments === 'string' ? JSON.parse(item.moments || '[]') : [],
-          achievements: Array.isArray(item.achievements) ? item.achievements : typeof item.achievements === 'string' ? JSON.parse(item.achievements || '[]') : [],
+          moments: safeJsonArray(item.moments),
+          achievements: safeJsonArray(item.achievements),
         }));
       }
     } catch (e) {
@@ -704,17 +720,19 @@ export async function fetchSettings() {
   };
 
   if (isSupabaseConfigured && supabase) {
-    const { data, error } = await supabase.from('smal_settings').select('key, value');
-    if (!error && data && data.length > 0) {
-      const merged = { ...FALLBACK_SETTINGS };
-      data.forEach(item => {
-        if (item.key && merged[item.key] !== undefined) {
-          merged[item.key] = item.value;
-        } else if (item.key) {
-          merged[item.key] = item.value;
-        }
-      });
-      return merged;
+    try {
+      const { data, error } = await supabase.from('smal_settings').select('key, value');
+      if (!error && data && data.length > 0) {
+        const merged = { ...FALLBACK_SETTINGS };
+        data.forEach(item => {
+          if (item.key) {
+            merged[item.key] = item.value;
+          }
+        });
+        return merged;
+      }
+    } catch (e) {
+      console.warn('Supabase fetchSettings fallback:', e);
     }
   }
   return FALLBACK_SETTINGS;

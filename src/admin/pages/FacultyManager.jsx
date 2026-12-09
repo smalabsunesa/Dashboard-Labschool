@@ -36,7 +36,10 @@ export default function FacultyManager() {
       setLoading(false);
       return;
     }
-    const { data } = await supabase.from('smal_faculty').select('*').order('id', { ascending: true });
+    const { data, error } = await supabase.from('smal_faculty').select('*').order('id', { ascending: true });
+    if (error) {
+      showToast(`Gagal memuat data guru: ${error.message}`, 'error');
+    }
     setItems(data || []);
     setLoading(false);
   }

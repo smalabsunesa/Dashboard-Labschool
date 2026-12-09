@@ -7,7 +7,6 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: THIRTY_DAYS_IN_MS,
       gcTime: THIRTY_DAYS_IN_MS,
-      cacheTime: THIRTY_DAYS_IN_MS,
       retry: 1,
       refetchOnWindowFocus: false,
     },
